@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.play.server.S2BPacketChangeGameState;
@@ -16,6 +17,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.storage.WorldInfo;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.WorldEvent;
 
 import org.apache.commons.lang3.tuple.MutablePair;
@@ -45,6 +47,7 @@ import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.event.FMLServerStoppingEvent;
+import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
@@ -229,6 +232,15 @@ public class PersonalSpaceMod {
         }
         File dataFile = new File(saveDir, DIM_METADATA_FILE);
         config.syncWithFile(dataFile, true, dimId);
+    }
+
+    @SubscribeEvent
+    public void onBedInteraction(PlayerInteractEvent event) {
+        if (event.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK
+                && event.world.provider instanceof PersonalWorldProvider
+                && event.world.getBlock(event.x, event.y, event.z) == Blocks.bed) {
+            event.useBlock = Result.DENY;
+        }
     }
 
     @SubscribeEvent
