@@ -1185,6 +1185,21 @@ public class DimensionConfig {
         return true;
     }
 
+    /**
+     * Checks the boundary, gap and center blocks against the server config.
+     */
+    public boolean canUseExtendedBlocks() {
+        List<AllowedBlock> boundary = AllowedBlockRules.parseAll(new ArrayList<>(Config.allowedBoundaryBlocks));
+        List<AllowedBlock> gap = AllowedBlockRules.parseAll(new ArrayList<>(Config.allowedGapBlocks));
+        List<AllowedBlock> center = AllowedBlockRules.parseAll(new ArrayList<>(Config.allowedCenterBlocks));
+        return AllowedBlockRules.isAllowed(boundary, getBoundaryBlockA(), getBoundaryMetaA())
+                && AllowedBlockRules.isAllowed(boundary, getBoundaryBlockB(), getBoundaryMetaB())
+                && AllowedBlockRules.isAllowed(gap, getGapBlockA(), getGapMetaA())
+                && AllowedBlockRules.isAllowed(gap, getGapBlockB(), getGapMetaB())
+                && AllowedBlockRules.isAllowed(gap, getGapBlockC(), getGapMetaC())
+                && AllowedBlockRules.isAllowed(center, getCenterBlock(), getCenterMeta());
+    }
+
     public static boolean canUseBiome(String biome, boolean onClient) {
         if (biome.equalsIgnoreCase("Plains")) {
             return true;

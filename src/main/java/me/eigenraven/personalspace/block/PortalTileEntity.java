@@ -314,7 +314,8 @@ public class PortalTileEntity extends TileEntity {
                 return;
             }
         }
-        if (!DimensionConfig.canUseLayers(unsafeConfig.getLayersAsString(), false)) {
+        String layers = unsafeConfig.getLayersAsString();
+        if (!DimensionConfig.canUseLayers(layers, false)) {
             player.addChatMessage(new ChatComponentTranslation("chat.personalWorld.badLayers"));
             PersonalSpaceMod.LOG.warn(
                     "Player {} tried to modify settings for portal block @{},{},{} (dim {}, target dim {}), denied - using forbidden layers.",
@@ -326,11 +327,11 @@ public class PortalTileEntity extends TileEntity {
                     targetDimId);
             return;
         }
+        // The check above skips malformed or out of range layers, keep only what it validated
+        unsafeConfig.setLayers(layers);
         if (!DimensionConfig.canUseBiome(unsafeConfig.getBiomeId(), false)) {
             unsafeConfig.setBiomeId("Plains");
         }
-        DimensionConfig sanitized = new DimensionConfig();
-        sanitized.copyFrom(unsafeConfig, false, true, true);
         boolean createdNewDim = false;
         int targetDimId = 0;
         if (this.worldObj.provider instanceof PersonalWorldProvider) {
@@ -338,12 +339,31 @@ public class PortalTileEntity extends TileEntity {
         } else if (this.active) {
             targetDimId = this.targetDimId;
         }
-        boolean changed = true;
+        DimensionConfig realConfig = null;
         if (targetDimId > 0) {
-            DimensionConfig realConfig = DimensionConfig.getForDimension(targetDimId, false);
+            realConfig = DimensionConfig.getForDimension(targetDimId, false);
             if (realConfig == null) {
                 return;
             }
+        }
+        // Existing worlds may hold blocks that are no longer allowed, so only check when they would be applied
+        boolean changesGeneration = realConfig == null || realConfig.getAllowGenerationChanges();
+        if (changesGeneration && !unsafeConfig.canUseExtendedBlocks()) {
+            player.addChatMessage(new ChatComponentTranslation("chat.personalWorld.badBlocks"));
+            PersonalSpaceMod.LOG.warn(
+                    "Player {} tried to modify settings for portal block @{},{},{} (dim {}, target dim {}), denied - using forbidden boundary, gap or center blocks.",
+                    player,
+                    xCoord,
+                    yCoord,
+                    zCoord,
+                    worldObj.provider.dimensionId,
+                    targetDimId);
+            return;
+        }
+        DimensionConfig sanitized = new DimensionConfig();
+        sanitized.copyFrom(unsafeConfig, false, true, true);
+        boolean changed = true;
+        if (realConfig != null) {
             changed = realConfig.copyFrom(sanitized, false, true, realConfig.getAllowGenerationChanges());
             realConfig.setAllowGenerationChanges(false);
             PersonalSpaceMod.INSTANCE.onDimSettingsChangeServer(targetDimId);
