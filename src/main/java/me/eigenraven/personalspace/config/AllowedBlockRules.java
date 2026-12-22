@@ -37,8 +37,8 @@ public class AllowedBlockRules {
         return null;
     }
 
-    /** An empty block name means "no block" and is always allowed. */
     public static boolean isAllowed(List<AllowedBlock> rules, String blockName, int meta) {
+        // An empty block name means "no block" and is always allowed
         if (blockName == null || blockName.isEmpty()) {
             return true;
         }

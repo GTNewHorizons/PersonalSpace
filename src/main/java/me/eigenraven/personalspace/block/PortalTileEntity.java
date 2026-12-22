@@ -360,11 +360,9 @@ public class PortalTileEntity extends TileEntity {
                     targetDimId);
             return;
         }
-        DimensionConfig sanitized = new DimensionConfig();
-        sanitized.copyFrom(unsafeConfig, false, true, true);
         boolean changed = true;
         if (realConfig != null) {
-            changed = realConfig.copyFrom(sanitized, false, true, realConfig.getAllowGenerationChanges());
+            changed = realConfig.copyFrom(unsafeConfig, false, true, realConfig.getAllowGenerationChanges());
             realConfig.setAllowGenerationChanges(false);
             PersonalSpaceMod.INSTANCE.onDimSettingsChangeServer(targetDimId);
         } else {
@@ -372,6 +370,9 @@ public class PortalTileEntity extends TileEntity {
                 return;
             }
             // create new dimension
+            // Copy to drop the client-provided save directory
+            DimensionConfig sanitized = new DimensionConfig();
+            sanitized.copyFrom(unsafeConfig, false, true, true);
             targetDimId = DimensionConfig.nextFreeDimId();
             sanitized.setAllowGenerationChanges(false);
             sanitized.registerWithDimensionManager(targetDimId, false);
