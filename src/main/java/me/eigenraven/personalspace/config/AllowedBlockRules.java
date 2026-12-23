@@ -37,6 +37,15 @@ public class AllowedBlockRules {
         return null;
     }
 
+    public static boolean isAllowed(List<AllowedBlock> rules, String blockName, int meta) {
+        // An empty block name means "no block" and is always allowed
+        if (blockName == null || blockName.isEmpty()) {
+            return true;
+        }
+        AllowedBlock rule = findByBlockName(rules, blockName);
+        return rule != null && rule.isMetaAllowed(meta);
+    }
+
     public static List<String> extractBlockNames(List<AllowedBlock> rules) {
         if (rules == null || rules.isEmpty()) {
             return Collections.emptyList();
