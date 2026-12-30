@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.WorldProvider;
+import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.WorldChunkManagerHell;
 import net.minecraft.world.chunk.Chunk;
@@ -70,6 +71,7 @@ public class PersonalWorldProvider extends WorldProvider {
     @Override
     public void registerWorldChunkManager() {
         getConfig();
+        this.terrainType = WorldType.FLAT;
         this.worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase.plains, 1.0F);
     }
 
